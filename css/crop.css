@@ -1,0 +1,98 @@
+/* ==========================================================================
+   MistakeSnap — 裁剪组件样式（图片裁剪模块）
+   ========================================================================== */
+
+.crop-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.crop-empty {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  color: var(--muted);
+  background: #faf7f0;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  font-size: 13px;
+}
+
+.crop-stage {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  background: #e8e2d6;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  line-height: 0;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.crop-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 54vh;
+  width: auto;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.crop-selection {
+  position: absolute;
+  z-index: 2;
+  border: 2px solid #ffd88f;
+  border-radius: 3px;
+  box-shadow: 0 0 0 9999px rgba(12, 25, 24, 0.55);
+  pointer-events: none;
+}
+
+.crop-selection::before,
+.crop-selection::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #fff7e7;
+  border-radius: 2px;
+  background: #d89a3d;
+}
+
+.crop-selection::before {
+  top: -4px;
+  left: -4px;
+}
+
+.crop-selection::after {
+  right: -4px;
+  bottom: -4px;
+}
+
+.crop-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.crop-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.crop-actions .btn {
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .crop-canvas {
+    max-height: 48vh;
+  }
+}

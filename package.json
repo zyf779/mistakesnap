@@ -1,0 +1,13 @@
+{
+  "name": "mistakesnap",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MistakeSnap — 图片错题剪贴本：框选题目和答案，按错误次数安排复习。",
+  "scripts": {
+    "test": "node --test tests/member-a-crop.test.mjs tests/member-b-query.test.mjs tests/member-b-schedule.test.mjs tests/member-b-stats.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

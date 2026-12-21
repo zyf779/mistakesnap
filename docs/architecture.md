@@ -24,23 +24,23 @@ MistakeSnap 是一个不内置题库、不做 OCR 的图片错题本：
 ```text
 index.html
    │
-   ├── css/style.css          Member C：页面样式
-   ├── css/crop.css           Member A：裁剪组件样式
+   ├── css/style.css          界面集成模块：页面样式
+   ├── css/crop.css           图片裁剪模块：裁剪组件样式
    │
-   └── js/member-c/app.js     Member C：界面与流程集成
-         ├── js/member-a/crop.js      Member A：图片读取、框选、裁剪、压缩
-         ├── js/member-b/query.js     Member B：分类树、过滤、队列
-         ├── js/member-b/schedule.js  Member B：复习调度
-         ├── js/member-b/stats.js     Member B：正确率与概览
-         └── js/member-c/storage.js   Member C：IndexedDB 存取
+   └── js/app/app.js     界面集成模块：界面与流程集成
+         ├── js/image/crop.js      图片裁剪模块：图片读取、框选、裁剪、压缩
+         ├── js/core/query.js     查询调度模块：分类树、过滤、队列
+         ├── js/core/schedule.js  查询调度模块：复习调度
+         ├── js/core/stats.js     查询调度模块：正确率与概览
+         └── js/app/storage.js   界面集成模块：IndexedDB 存取
 ```
 
 设计原则：
 
-1. Member A、B 的模块不直接操作页面状态；
-2. Member B 的模块全部是纯函数，可在 Node 中独立测试；
-3. Member C 只通过公开函数调用 A/B，不复制 B 的算法；
-4. 各模块通过明确的输入输出约定协作，避免三人同时修改同一文件。
+1. 图片裁剪模块和查询调度模块不直接操作页面状态；
+2. 查询调度模块全部是纯函数，可在 Node 中独立测试；
+3. 界面集成模块只通过公开函数调用图片裁剪模块和查询调度模块，不重复实现其算法；
+4. 各模块通过明确的输入输出约定协作，避免多人同时修改同一文件。
 
 ## 3. 题目记录（questions）
 
@@ -67,7 +67,7 @@ localStorage 只适合少量文本，容量通常只有 5MB 左右；把图片�
 
 ### 图片压缩
 
-Member A 在读取图片时先按最长边 1600px 缩放，并应用手机照片方向；裁剪输出为 JPEG，质量 0.86。这样在题目文字可读的前提下控制单张图片体积。
+图片裁剪模块 在读取图片时先按最长边 1600px 缩放，并应用手机照片方向；裁剪输出为 JPEG，质量 0.86。这样在题目文字可读的前提下控制单张图片体积。
 
 ## 4. 复习记录（reviews）
 
@@ -86,9 +86,9 @@ Member A 在读取图片时先按最长边 1600px 缩放，并应用手机照片
 
 删除题目时，通过 `questionId` 索引删除它的所有复习记录，避免正确率统计出现无主记录。
 
-## 5. 复习调度（Member B）
+## 5. 复习调度（查询调度模块）
 
-模块：`js/member-b/schedule.js`。
+模块：`js/core/schedule.js`。
 
 ```text
 首次导入：wrongCount=1, correctStreak=0, nextReviewAt=明天
@@ -101,9 +101,9 @@ Member A 在读取图片时先按最长边 1600px 缩放，并应用手机照片
 
 所有日期都按本地自然日、以 `YYYY-MM-DD` 字符串保存；与日期差值有关的计算使用本地中午以避免夏令时偏移。
 
-## 6. 分类与队列（Member B）
+## 6. 分类与队列（查询调度模块）
 
-模块：`js/member-b/query.js`。
+模块：`js/core/query.js`。
 
 - `normalizeCategory(category)`：规范为 3 个字符串并清理首尾空格；
 - `categoryParts(category)`：过滤空层级，用于展示与树形路径；

@@ -26,9 +26,9 @@
 
 ## 修改范围
 
-- 成员A：`js/member-a/`、`css/crop.css`、`tests/member-a-*.test.mjs`；
-- 成员B：`js/member-b/`、`tests/member-b-*.test.mjs`；
-- 成员C：`js/member-c/`、`css/style.css`、`index.html`、`docs/`、`README.md`。
+- 成员A：`js/image/`、`css/crop.css`、`tests/image-*.test.mjs`；
+- 成员B：`js/core/`、`tests/core-*.test.mjs`；
+- 成员C：`js/app/`、`css/style.css`、`index.html`、`docs/`、`README.md`。
 
 跨模块修改请先在 Issue 中说明，并请对应模块负责人 Review。共享接口（题目记录结构、模块参数）变更时，先更新 [docs/architecture.md](docs/architecture.md)。
 

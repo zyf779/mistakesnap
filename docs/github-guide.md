@@ -122,13 +122,13 @@ git pull origin main
 
 ```powershell
 # 成员A：图片裁剪
-git checkout -b feat/member-a-crop
+git checkout -b feat/image-crop
 
 # 成员B：查询、复习调度、统计
-git checkout -b feat/member-b-schedule
+git checkout -b feat/core-schedule
 
 # 成员C：界面、存储、集成
-git checkout -b feat/member-c-ui
+git checkout -b feat/app-ui
 ```
 
 ### 5. 修改自己负责的文件
@@ -137,9 +137,9 @@ git checkout -b feat/member-c-ui
 
 | 成员 | 主要修改文件 |
 |---|---|
-| 成员A | `js/member-a/crop.js`、`css/crop.css`、`tests/member-a-crop.test.mjs`、`samples/` |
-| 成员B | `js/member-b/query.js`、`schedule.js`、`stats.js`、`tests/member-b-*.test.mjs` |
-| 成员C | `index.html`、`css/style.css`、`js/member-c/app.js`、`storage.js`、`README.md`、`docs/` |
+| 成员A | `js/image/crop.js`、`css/crop.css`、`tests/image-crop.test.mjs`、`samples/` |
+| 成员B | `js/core/query.js`、`schedule.js`、`stats.js`、`tests/core-*.test.mjs` |
+| 成员C | `index.html`、`css/style.css`、`js/app/app.js`、`storage.js`、`README.md`、`docs/` |
 
 需要改其他成员模块时，先在 Issue 里沟通，并请对应成员 Review。
 
@@ -156,9 +156,9 @@ python -m http.server 8080
 
 ```powershell
 git status
-git add js/member-a/crop.js css/crop.css tests/member-a-crop.test.mjs
+git add js/image/crop.js css/crop.css tests/image-crop.test.mjs
 git commit -m "feat: 完善题目框选与裁剪交互"
-git push -u origin feat/member-a-crop
+git push -u origin feat/image-crop
 ```
 
 提交信息建议使用动词开头，例如 `feat:`、`fix:`、`test:`、`docs:`、`chore:`。
@@ -196,12 +196,12 @@ PR 获得 Approve 且 CI 通过后，由作者或 Reviewer 点击 **Merge pull r
 ```powershell
 git checkout main
 git pull origin main
-git branch -d feat/member-a-crop
+git branch -d feat/image-crop
 ```
 
 ## 三、三个人如何各自形成可见贡献
 
-本项目的代码已经按 A/B/C 三个模块准备好，模块边界清楚。建议按以下两种方式之一在 GitHub 上留下真实、可核验的三人贡献：
+本项目的代码已经按三个模块准备好，模块边界清楚。建议按以下两种方式之一在 GitHub 上留下真实、可核验的三人贡献：
 
 ### 方式一：完整基线 + 每人一次真实 PR（最稳妥）
 

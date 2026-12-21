@@ -97,7 +97,7 @@ python -m http.server 8080
 ```powershell
 npm test
 # 等价于
-node --test tests/member-a-crop.test.mjs tests/member-b-query.test.mjs tests/member-b-schedule.test.mjs tests/member-b-stats.test.mjs
+node --test tests/image-crop.test.mjs tests/core-query.test.mjs tests/core-schedule.test.mjs tests/core-stats.test.mjs
 ```
 
 当前 20 条单元测试覆盖裁剪几何、分类过滤、分类树计数、到期队列、随机队列、复习间隔和正确率统计。
@@ -177,13 +177,13 @@ node --test tests/member-a-crop.test.mjs tests/member-b-query.test.mjs tests/mem
 │  ├─ style.css              # 页面样式
 │  └─ crop.css               # 裁剪组件样式
 ├─ js/
-│  ├─ member-a/
+│  ├─ image/
 │  │  └─ crop.js             # 图片读取、框选、裁剪、压缩
-│  ├─ member-b/
+│  ├─ core/
 │  │  ├─ query.js            # 分类树、分类过滤、到期/随机队列
 │  │  ├─ schedule.js         # 错误次数、连续答对与复习间隔
 │  │  └─ stats.js            # 正确率与概览统计
-│  └─ member-c/
+│  └─ app/
 │     ├─ storage.js          # IndexedDB 封装
 │     └─ app.js              # 界面、向导、会话、删除与集成
 ├─ tests/                    # 单元测试

@@ -7,13 +7,13 @@
 
 | 成员 | 角色 | 负责模块 | 主要文件 | 不负责 |
 |---|---|---|---|---|
-| 成员A | 图片采集与裁剪 | 图片读取、方向处理、框选、裁剪、压缩 | `js/member-a/crop.js`、`css/crop.css`、`tests/member-a-crop.test.mjs`、`samples/` | 复习调度、页面流程、IndexedDB |
-| 成员B | 查询、调度与统计 | 分类树、分类过滤、到期队列、随机队列、复习间隔、正确率 | `js/member-b/query.js`、`schedule.js`、`stats.js`、`tests/member-b-*.test.mjs` | 图片裁剪、页面渲染、删除确认 |
-| 成员C | 界面、存储与集成 | 页面、添加向导、复习会话、正确/错误/撤销交互、IndexedDB、删除、文档 | `index.html`、`css/style.css`、`js/member-c/`、`docs/`、`README.md` | 复习间隔算法、裁剪几何算法 |
+| 成员A | 图片采集与裁剪 | 图片读取、方向处理、框选、裁剪、压缩 | `js/image/crop.js`、`css/crop.css`、`tests/image-crop.test.mjs`、`js/image/README.md` | 复习调度、页面流程、IndexedDB |
+| 成员B | 查询、调度与统计 | 分类树、分类过滤、到期队列、随机队列、复习间隔、正确率 | `js/core/query.js`、`schedule.js`、`stats.js`、`tests/core-*.test.mjs` | 图片裁剪、页面渲染、删除确认 |
+| 成员C | 界面、存储与集成 | 页面、添加向导、复习会话、正确/错误/撤销交互、IndexedDB、删除、文档 | `index.html`、`css/style.css`、`js/app/`、`docs/`、`README.md` | 复习间隔算法、裁剪几何算法 |
 
 ## 2. 模块边界与接口
 
-### Member A 输出
+### 图片裁剪模块输出
 
 ```js
 loadImageSource(file, maxSide?) -> Promise<{ canvas, name, width, height, ... }>
@@ -28,7 +28,7 @@ normalizeSelection(start, end, maxWidth, maxHeight) -> { x, y, width, height }
 
 约束：不读写 IndexedDB，不直接操作全局状态；裁剪坐标单位为源画布像素。
 
-### Member B 输出
+### 查询调度模块输出
 
 ```js
 normalizeCategory / categoryParts / categoryLabel
@@ -44,15 +44,15 @@ calculateCorrectRate(reviews) / calculateOverview(questions, reviews, today) / f
 
 约束：全部为纯函数；不依赖 DOM、IndexedDB 或浏览器状态。`applyResult` 只在最终提交时调用。
 
-### Member C 输出
+### 界面集成模块输出
 
 - `storage.js`：`getAllQuestions`、`getAllReviews`、`addQuestion`、`saveReviewResult`、`deleteQuestion`；
 - `app.js`：视图状态、事件委托、Add 向导、会话状态、正确/错误/撤销、删除确认；
-- 约定：Member C 不重复实现 B 的调度/过滤算法；只调用其返回结果。
+- 约定：界面集成模块不重复实现查询调度模块的调度/过滤算法；只调用其返回结果。
 
 ## 3. Issue 拆分建议
 
-### Member A 的 Issue
+### 图片裁剪模块的 Issue
 
 | 编号 | 标题 | 验收 |
 |---|---|---|
@@ -61,7 +61,7 @@ calculateCorrectRate(reviews) / calculateOverview(questions, reviews, today) / f
 | A-3 | 裁剪并压缩为 JPEG Blob | 预览清晰；单张体积可控；透明背景不出现黑底 |
 | A-4 | 补充裁剪几何测试 | `normalizeSelection` 覆盖反向、越界、零尺寸 |
 
-### Member B 的 Issue
+### 查询调度模块的 Issue
 
 | 编号 | 标题 | 验收 |
 |---|---|---|
@@ -71,7 +71,7 @@ calculateCorrectRate(reviews) / calculateOverview(questions, reviews, today) / f
 | B-4 | 实现错误次数/连续答对与下次复习日期 | 首次明天；错误 +1；正确逐步延长；上限 30 天 |
 | B-5 | 正确率与概览统计 | 正确率按已提交结果统计；无记录显示“—” |
 
-### Member C 的 Issue
+### 界面集成模块的 Issue
 
 | 编号 | 标题 | 验收 |
 |---|---|---|
@@ -88,9 +88,9 @@ calculateCorrectRate(reviews) / calculateOverview(questions, reviews, today) / f
 
 | PR | 作者 | 内容 | Reviewer |
 |---|---|---|---|
-| `feat/crop-component` | 成员A | `js/member-a/crop.js`、`css/crop.css`、A 测试 | 成员B 或 C |
-| `feat/query-and-schedule` | 成员B | `js/member-b/*`、B 测试 | 成员C 或 A |
-| `feat/app-shell-and-storage` | 成员C | `index.html`、`css/style.css`、`js/member-c/*` | 成员A 或 B |
+| `feat/crop-component` | 成员A | `js/image/crop.js`、`css/crop.css`、A 测试 | 成员B 或 C |
+| `feat/query-and-schedule` | 成员B | `js/core/*`、B 测试 | 成员C 或 A |
+| `feat/app-shell-and-storage` | 成员C | `index.html`、`css/style.css`、`js/app/*` | 成员A 或 B |
 | `feat/correct-wrong-undo` | 成员C | 结果按钮、撤销、提交逻辑 | 成员B |
 | `docs/readme-and-guide` | 成员C（或轮换） | README、docs、截图 | 成员A/B |
 

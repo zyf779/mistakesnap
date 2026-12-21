@@ -1,4 +1,4 @@
-# MistakeSnap · 错题剪贴本
+﻿# MistakeSnap · 错题剪贴本
 
 > 不内置题库、不做 OCR 的图片错题本：**上传试卷照片 → 框选题目 → 框选答案 → 按错误次数安排复习。**
 
@@ -6,7 +6,9 @@
 ![License](https://img.shields.io/badge/license-MIT-0f766e.svg)
 ![Version](https://img.shields.io/badge/version-v0.1.0-b57e2e.svg)
 
-> 项目图标使用本地 `assets/favicon.svg`，界面不依赖任何在线字体或 CDN。当前为重新拆分提交前的本地版本，仓库地址将在重新建仓后补充。
+> 仓库：<https://github.com/zyf779/mistakesnap>（当前为团队协作基线，完整代码将由三位成员分别提交）
+>
+> 项目图标使用本地 `assets/favicon.svg`，界面不依赖任何在线字体或 CDN。
 
 ![MistakeSnap 今日复习界面](docs/screenshots/review-empty.png)
 

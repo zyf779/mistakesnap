@@ -5,9 +5,11 @@
 - `js/core/query.js`
 - `js/core/schedule.js`
 - `js/core/stats.js`
+- `js/core/shortcuts.js`
 - `tests/core-query.test.mjs`
 - `tests/core-schedule.test.mjs`
 - `tests/core-stats.test.mjs`
+- `tests/shortcut.test.mjs`
 
 ## 本模块做什么
 
@@ -15,7 +17,8 @@
 2. 从题目动态构建多级分类树并统计子树数量；
 3. 生成今日复习队列和随机练习队列（Fisher-Yates，可按数量截断）；
 4. 根据累计错误次数与连续答对次数计算下次复习日期；
-5. 计算正确率与首页/统计页概览。
+5. 计算正确率与首页/统计页概览；
+6. 匹配“截图添加错题”快捷键 `Shift+N`，并判断事件目标是否处于文本输入状态。
 
 本模块**全部是纯函数**，不依赖 DOM、IndexedDB 或浏览器状态，可直接用 Node 测试。
 
@@ -48,12 +51,16 @@ initialSchedule / applyResult / isDue / daysOverdue / baseIntervalDays
 
 // stats.js
 calculateCorrectRate(reviews) / calculateOverview(questions, reviews, today) / formatCorrectRate
+
+// shortcuts.js
+QUICK_CAPTURE_SHORTCUT = 'Shift+N'
+isQuickCaptureShortcut(event) / isTypingTarget(target)
 ```
 
 ## 验证
 
 ```powershell
-node --test tests/core-query.test.mjs tests/core-schedule.test.mjs tests/core-stats.test.mjs
+node --test tests/core-query.test.mjs tests/core-schedule.test.mjs tests/core-stats.test.mjs tests/shortcut.test.mjs
 ```
 
 ## 边界

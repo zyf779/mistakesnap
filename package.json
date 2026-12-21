@@ -5,7 +5,7 @@
   "type": "module",
   "description": "MistakeSnap — 图片错题剪贴本：框选题目和答案，按错误次数安排复习。",
   "scripts": {
-    "test": "node --test tests/image-crop.test.mjs tests/core-query.test.mjs tests/core-schedule.test.mjs tests/core-stats.test.mjs"
+    "test": "node --test tests/image-crop.test.mjs tests/capture.test.mjs tests/core-query.test.mjs tests/core-schedule.test.mjs tests/core-stats.test.mjs tests/shortcut.test.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -22,6 +22,16 @@ test('日期工具：格式化、解析、加减日期与差值', () => {
   assert.equal(parseDateString('2026-12-21').getFullYear(), 2026);
 });
 
+for (const input of ['2026-02-29', '2026-04-31', '2026-13-01', '2026-00-01', '2026-01-00']) {
+  test(`initialSchedule：拒绝不存在的日期 ${input}`, () => {
+    assert.throws(() => initialSchedule(input), /无效日期/);
+  });
+}
+
+test('initialSchedule：闰年允许 2 月 29 日，次日为 3 月 1 日', () => {
+  assert.equal(initialSchedule('2028-02-29').nextReviewAt, '2028-03-01');
+});
+
 test('initialSchedule：首次导入后明天复习', () => {
   assert.deepEqual(initialSchedule('2026-12-21'), {
     wrongCount: 1,

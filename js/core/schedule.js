@@ -32,7 +32,15 @@ export function parseDateString(dateString) {
   if (!match) {
     throw new TypeError(`无效日期：${dateString}`);
   }
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0, 0);
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const date = new Date(`${dateString}T12:00:00`);
+  // Date 可能将不存在的日期自动进位，例如把 4 月 31 日转换为 5 月 1 日。
+  if (date.getFullYear() !== year || date.getMonth() !== monthIndex || date.getDate() !== day) {
+    throw new TypeError(`无效日期：${dateString}`);
+  }
+  return date;
 }
 
 /** 在日期字符串上增加若干自然日。 */

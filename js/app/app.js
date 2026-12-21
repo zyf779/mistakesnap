@@ -16,6 +16,15 @@ import {
   loadImageSource,
 } from '../image/crop.js?v=20261221';
 import {
+  captureScreenFrame,
+  isScreenCaptureSupported,
+} from '../image/capture.js?v=20261221f';
+import {
+  isQuickCaptureShortcut,
+  isTypingTarget,
+  QUICK_CAPTURE_SHORTCUT,
+} from '../core/shortcuts.js?v=20261221f';
+import {
   normalizeCategory,
   categoryParts,
   categoryLabel,
@@ -66,6 +75,7 @@ const state = {
 
 const objectUrlCache = new Map();
 let toastTimer = null;
+let capturePending = false;
 
 const escapeHtml = (value = '') =>
   String(value).replace(/[&<>"']/g, (character) => ({
@@ -895,7 +905,7 @@ function renderAdd() {
     <div class="view-heading add-heading">
       <div>
         <h1 class="page-title">添加错题</h1>
-        <p class="page-subtitle">上传试卷或作业照片，框选题目与答案，再选择分类即可保存。</p>
+        <p class="page-subtitle">上传试卷或作业照片，框选题目与答案，再选择分类即可保存；也可以按 ${QUICK_CAPTURE_SHORTCUT} 截图或粘贴截图。</p>
       </div>
       <button type="button" class="btn btn-quiet" data-action="cancel-add">返回错题本</button>
     </div>
@@ -915,6 +925,7 @@ function renderAdd() {
               <input type="file" id="questionFileInput" accept="image/jpeg,image/png,image/webp" />
               <span>${state.add.source ? '更换图片' : '选择题目图片'}</span>
             </label>
+            <button type="button" class="btn btn-quiet" data-action="capture-screen" aria-keyshortcuts="${QUICK_CAPTURE_SHORTCUT}" title="快捷键 ${QUICK_CAPTURE_SHORTCUT}">截图添加</button>
             ${state.add.source ? `<span class="file-meta">${escapeHtml(state.add.sourceName)}</span>` : ''}
           </div>
           ${
@@ -926,7 +937,7 @@ function renderAdd() {
               : `<div class="upload-empty">
                    <div class="upload-icon">▣</div>
                    <h3>上传一张包含错题的照片或截图</h3>
-                   <p>支持 JPG、PNG、WebP。</p>
+                   <p>支持 JPG、PNG、WebP。按 ${QUICK_CAPTURE_SHORTCUT} 截图，或直接粘贴截图。</p>
                  </div>`
           }
         </div>
@@ -1086,8 +1097,45 @@ async function handleQuestionFile(file) {
     state.add.answerBlob = null;
     state.add.step = 1;
     render();
+    return true;
   } catch (error) {
     toast(error?.message || '图片读取失败', 'error');
+    return false;
+  }
+}
+
+async function startQuickCapture() {
+  if (capturePending) return;
+  if (!isScreenCaptureSupported()) {
+    toast('当前浏览器不支持屏幕截图，请使用“选择题目图片”或粘贴截图', 'error');
+    return;
+  }
+  if (state.loading || state.error) {
+    toast('数据还在加载，请稍后再试', 'info');
+    return;
+  }
+  if (state.view === 'add' && state.add && state.add.step !== 1) {
+    toast(`请先完成当前错题，或返回第一步后再按 ${QUICK_CAPTURE_SHORTCUT}`, 'info');
+    return;
+  }
+  if (state.view !== 'add') {
+    openAddView();
+    if (state.view !== 'add') return;
+  }
+  capturePending = true;
+  toast('请选择要截取的屏幕、窗口或标签页', 'info');
+  try {
+    const file = await captureScreenFrame();
+    const imported = await handleQuestionFile(file);
+    if (imported) toast('截图已载入，请框选题目区域', 'success');
+  } catch (error) {
+    if (error?.name === 'NotAllowedError' || error?.name === 'AbortError') {
+      toast('已取消屏幕截图', 'info');
+    } else {
+      toast(`截图失败：${error?.message || '未知错误'}`, 'error');
+    }
+  } finally {
+    capturePending = false;
   }
 }
 
@@ -1358,6 +1406,9 @@ async function handleAction(actionElement, event) {
     case 'go-add':
       openAddView();
       break;
+    case 'capture-screen':
+      await startQuickCapture();
+      break;
     case 'retry-load':
       loadData();
       break;
@@ -1540,7 +1591,26 @@ document.addEventListener('input', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && modalRoot.innerHTML) {
     closeModal();
+    return;
   }
+  if (modalRoot.innerHTML || event.defaultPrevented) return;
+  if (!isQuickCaptureShortcut(event)) return;
+  if (isTypingTarget(event.target)) return;
+  event.preventDefault();
+  startQuickCapture();
+});
+
+document.addEventListener('paste', async (event) => {
+  if (state.view !== 'add' || !state.add || state.add.step !== 1 || capturePending) return;
+  if (isTypingTarget(event.target)) return;
+  const items = Array.from(event.clipboardData?.items || []);
+  const imageItem = items.find((item) => item.kind === 'file' && String(item.type || '').startsWith('image/'));
+  if (!imageItem) return;
+  const file = imageItem.getAsFile();
+  if (!file) return;
+  event.preventDefault();
+  const imported = await handleQuestionFile(file);
+  if (imported) toast('已从剪贴板导入截图，请框选题目区域', 'success');
 });
 
 document.querySelectorAll('[data-nav]').forEach((button) => {

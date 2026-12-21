@@ -7,9 +7,9 @@
 
 | 成员 | 角色 | 负责模块 | 主要文件 | 不负责 |
 |---|---|---|---|---|
-| 成员A | 图片采集与裁剪 | 图片读取、方向处理、框选、裁剪、压缩 | `js/image/crop.js`、`css/crop.css`、`tests/image-crop.test.mjs`、`js/image/README.md` | 复习调度、页面流程、IndexedDB |
-| 成员B | 查询、调度与统计 | 分类树、分类过滤、到期队列、随机队列、复习间隔、正确率 | `js/core/query.js`、`schedule.js`、`stats.js`、`tests/core-*.test.mjs` | 图片裁剪、页面渲染、删除确认 |
-| 成员C | 界面、存储与集成 | 页面、添加向导、复习会话、正确/错误/撤销交互、IndexedDB、删除、文档 | `index.html`、`css/style.css`、`js/app/`、`docs/`、`README.md` | 复习间隔算法、裁剪几何算法 |
+| 成员A | 图片采集、屏幕截图与裁剪 | 图片读取、方向处理、框选、裁剪、压缩、浏览器屏幕共享截图 | `js/image/crop.js`、`js/image/capture.js`、`css/crop.css`、`tests/image-crop.test.mjs`、`tests/capture.test.mjs`、`js/image/README.md` | 复习调度、页面流程、IndexedDB |
+| 成员B | 查询、调度、统计与快捷键 | 分类树、分类过滤、到期队列、随机队列、复习间隔、正确率、Shift+N 快捷键匹配 | `js/core/query.js`、`schedule.js`、`stats.js`、`shortcuts.js`、`tests/core-*.test.mjs`、`tests/shortcut.test.mjs` | 图片裁剪、页面渲染、删除确认 |
+| 成员C | 界面、存储与集成 | 页面、添加向导、快捷截图/粘贴接入、复习会话、正确/错误/撤销交互、IndexedDB、删除、文档 | `index.html`、`css/style.css`、`js/app/`、`docs/`、`README.md` | 复习间隔算法、裁剪几何算法 |
 
 ## 2. 模块边界与接口
 

@@ -1,4 +1,4 @@
-﻿# MistakeSnap · 错题剪贴本
+# MistakeSnap · 错题剪贴本
 
 > 不内置题库、不做 OCR 的图片错题本：**上传试卷照片 → 框选题目 → 框选答案 → 按错误次数安排复习。**
 
@@ -29,6 +29,7 @@ MistakeSnap 选择了一个更轻的路线：
 | 模块 | 说明 |
 |---|---|
 | 添加错题 | 上传 JPG/PNG/WebP 图片，框选题目区域，再从同一张图或另一张图框选答案区域 |
+| 快捷截图 | 在页面内按 `Shift+N` 调用浏览器屏幕共享，截取当前帧进入添加；也可点“截图添加”或 `Ctrl+V` 粘贴截图 |
 | 多级分类 | 导入时自动补建“科目 / 章节 / 知识点”，分类树显示子分类汇总数量 |
 | 今日复习 | 显示今日待复习、已逾期、未来 3 天和错题总数，按到期/逾期与错误次数排序 |
 | 全部错题 | 选择“全部错题”、科目、章节或知识点，查看对应范围的全部错题 |
@@ -97,10 +98,10 @@ python -m http.server 8080
 ```powershell
 npm test
 # 等价于
-node --test tests/image-crop.test.mjs tests/core-query.test.mjs tests/core-schedule.test.mjs tests/core-stats.test.mjs
+node --test tests/image-crop.test.mjs tests/capture.test.mjs tests/core-query.test.mjs tests/core-schedule.test.mjs tests/core-stats.test.mjs tests/shortcut.test.mjs
 ```
 
-当前 20 条单元测试覆盖裁剪几何、分类过滤、分类树计数、到期队列、随机队列、复习间隔和正确率统计。
+当前 31 条单元测试覆盖裁剪几何、截图文件名与尺寸适配、快捷键匹配、分类过滤、分类树计数、到期队列、随机队列、复习间隔和正确率统计。
 
 ## 使用流程
 
@@ -108,6 +109,9 @@ node --test tests/image-crop.test.mjs tests/core-query.test.mjs tests/core-sched
 
 1. 点击右上角“＋ 添加错题”；
 2. 上传一张试卷/作业照片；
+   - 或者按 `Shift+N`（页面内快捷键）→ 在浏览器弹出的共享选择框中选择屏幕/窗口/标签页 → 自动截取当前帧并进入第一步；
+   - 也可以点击添加页的“截图添加”，或在添加第一步按 `Ctrl+V` 粘贴系统截图；
+   - 如果取消共享或没有授权，仍然可以用“选择题目图片”上传；
 3. 在图片上拖动框选题目区域，点击“下一步：框选答案”；
 4. 从同一张图框选答案，或上传另一张答案图；
 5. 填写科目、章节、知识点（可只填科目，留空归入“未分类”）；
@@ -162,11 +166,14 @@ node --test tests/image-crop.test.mjs tests/core-query.test.mjs tests/core-sched
 
 - HTML5 + CSS3 + 原生 JavaScript（ES Modules）
 - Canvas：图片读取、框选、裁剪、压缩
+- `getDisplayMedia`：浏览器屏幕共享截图（需用户授权，仅 HTTPS/localhost 可用）
 - IndexedDB：本地保存图片 Blob 与复习记录
 - Node.js 内置 `node:test`：纯函数单元测试
 - 无运行时依赖、无构建步骤、无后端
 
-浏览器要求：Chrome / Edge 等支持 ES Modules、Canvas `toBlob`、`createImageBitmap` 和 IndexedDB 的现代浏览器。建议使用桌面版 Chrome/Edge。
+浏览器要求：Chrome / Edge 等支持 ES Modules、Canvas `toBlob`、`createImageBitmap`、`getDisplayMedia` 和 IndexedDB 的现代浏览器。建议使用桌面版 Chrome/Edge。
+
+> 快捷截图是**页面内快捷键**：必须先打开错题本页面并让页面获得焦点。浏览器会弹出共享屏幕/窗口选择框，用户确认后才能截图；网页无法注册系统级全局快捷键，也不能静默截屏。若需要“在任何软件中按一下快捷键就截图”，需要额外的桌面客户端或浏览器扩展。
 
 ## 目录结构
 
@@ -178,11 +185,13 @@ node --test tests/image-crop.test.mjs tests/core-query.test.mjs tests/core-sched
 │  └─ crop.css               # 裁剪组件样式
 ├─ js/
 │  ├─ image/
-│  │  └─ crop.js             # 图片读取、框选、裁剪、压缩
+│  │  ├─ crop.js             # 图片读取、框选、裁剪、压缩
+│  │  └─ capture.js          # 浏览器屏幕共享截图
 │  ├─ core/
 │  │  ├─ query.js            # 分类树、分类过滤、到期/随机队列
 │  │  ├─ schedule.js         # 错误次数、连续答对与复习间隔
-│  │  └─ stats.js            # 正确率与概览统计
+│  │  ├─ stats.js            # 正确率与概览统计
+│  │  └─ shortcuts.js        # Shift+N 快捷键匹配与输入框避让
 │  └─ app/
 │     ├─ storage.js          # IndexedDB 封装
 │     └─ app.js              # 界面、向导、会话、删除与集成
@@ -198,9 +207,9 @@ node --test tests/image-crop.test.mjs tests/core-query.test.mjs tests/core-sched
 
 ## 测试与验收
 
-- 单元测试：`npm test`，覆盖裁剪几何、分类查询、随机队列、复习调度和正确率统计；
+- 单元测试：`npm test`，覆盖裁剪几何、截图文件名与尺寸适配、快捷键匹配、分类查询、随机队列、复习调度和正确率统计；
 - 手动验收清单：[docs/manual-test.md](docs/manual-test.md)；
-- 浏览器端已实际验证：上传、题目/答案框选、保存、分类浏览、随机练习、正确→撤销→改选→错误提交、到期复习、正确率统计、删除确认。
+- 浏览器端已验证：上传、题目/答案框选、保存、分类浏览、随机练习、正确→撤销→改选→错误提交、到期复习、正确率统计、删除确认、`Shift+N` 截图导入（模拟屏幕流）、`Ctrl+V` 粘贴截图。
 
 ## 已知限制与后续计划
 
@@ -209,7 +218,8 @@ node --test tests/image-crop.test.mjs tests/core-query.test.mjs tests/core-sched
 - 不支持云同步和导出备份；
 - 没有回收站，删除不可恢复；
 - 图片裁剪是矩形框选，不做旋转、透视校正和抠图；
-- 后续可考虑：图片重新裁剪、备份导出、按题型筛选、错题搜索、移动端手势优化。
+- 快捷截图只在错题本页面内有效（`Shift+N`），不能在其他软件中全局触发；浏览器会弹出共享选择框，需要用户授权；
+- 后续可考虑：图片重新裁剪、备份导出、按题型筛选、错题搜索、移动端手势优化、桌面端全局快捷键。
 
 ## 参与贡献
 
